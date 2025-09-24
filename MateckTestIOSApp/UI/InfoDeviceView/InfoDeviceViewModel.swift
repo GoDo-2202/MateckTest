@@ -24,6 +24,10 @@ class InfoDeviceViewModel: InfoDeviceViewModelProtocol {
     
     var listInfoDeviceData: [String] = []
     
+    private lazy var listQueue: DispatchQueue = {
+        return DispatchQueue(label: "com.MatechTest.device.listQueue")
+    }()
+    
     private var isRunning: Bool = false
     
     var onUpdate: (() -> Void)?
@@ -74,6 +78,12 @@ class InfoDeviceViewModel: InfoDeviceViewModelProtocol {
         isRunning = false
     }
     
+    private func appendToList(_ item: String) {
+        listQueue.async { [weak self] in
+            self?.listInfoDeviceData.append(item)
+        }
+    }
+    
     private func loopFetchData() {
         guard isRunning else { return }
         let group = DispatchGroup()
@@ -99,7 +109,7 @@ class InfoDeviceViewModel: InfoDeviceViewModelProtocol {
         group.notify(queue: DispatchQueue.global(qos: .background)) { [weak self] in
             guard let self = self else { return }
             let result = "\(freeDataString) - \(batteryLevelString)"
-            self.listInfoDeviceData.append(result)
+            self.appendToList(result)
             print("Add list success \(result)")
             self.checkSenddata()
             self.onUpdate?()

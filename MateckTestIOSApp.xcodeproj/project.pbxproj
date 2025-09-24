@@ -6,11 +6,51 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		09504DDC2E843B1B0043A49D /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 09504DDB2E843B1B0043A49D /* UserNotifications.framework */; };
+		09504DDE2E843B1B0043A49D /* UserNotificationsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 09504DDD2E843B1B0043A49D /* UserNotificationsUI.framework */; };
+		09504DE82E843B1B0043A49D /* Notification.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 09504DD92E843B1B0043A49D /* Notification.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		09504DE62E843B1B0043A49D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 095504F52E7C88130059BA14 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 09504DD82E843B1B0043A49D;
+			remoteInfo = Notification;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		09504DE92E843B1B0043A49D /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				09504DE82E843B1B0043A49D /* Notification.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		09504DD92E843B1B0043A49D /* Notification.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Notification.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		09504DDB2E843B1B0043A49D /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
+		09504DDD2E843B1B0043A49D /* UserNotificationsUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotificationsUI.framework; path = System/Library/Frameworks/UserNotificationsUI.framework; sourceTree = SDKROOT; };
 		095504FD2E7C88130059BA14 /* MateckTestIOSApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MateckTestIOSApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		09504DED2E843B1B0043A49D /* Exceptions for "Notification" folder in "Notification" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 09504DD82E843B1B0043A49D /* Notification */;
+		};
 		0955050F2E7C88150059BA14 /* Exceptions for "MateckTestIOSApp" folder in "MateckTestIOSApp" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -21,6 +61,14 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		09504DDF2E843B1B0043A49D /* Notification */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				09504DED2E843B1B0043A49D /* Exceptions for "Notification" folder in "Notification" target */,
+			);
+			path = Notification;
+			sourceTree = "<group>";
+		};
 		095504FF2E7C88130059BA14 /* MateckTestIOSApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -32,6 +80,15 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		09504DD62E843B1B0043A49D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				09504DDE2E843B1B0043A49D /* UserNotificationsUI.framework in Frameworks */,
+				09504DDC2E843B1B0043A49D /* UserNotifications.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		095504FA2E7C88130059BA14 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -42,10 +99,21 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		09504DDA2E843B1B0043A49D /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				09504DDB2E843B1B0043A49D /* UserNotifications.framework */,
+				09504DDD2E843B1B0043A49D /* UserNotificationsUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		095504F42E7C88130059BA14 = {
 			isa = PBXGroup;
 			children = (
 				095504FF2E7C88130059BA14 /* MateckTestIOSApp */,
+				09504DDF2E843B1B0043A49D /* Notification */,
+				09504DDA2E843B1B0043A49D /* Frameworks */,
 				095504FE2E7C88130059BA14 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,6 +122,7 @@
 			isa = PBXGroup;
 			children = (
 				095504FD2E7C88130059BA14 /* MateckTestIOSApp.app */,
+				09504DD92E843B1B0043A49D /* Notification.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -61,6 +130,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		09504DD82E843B1B0043A49D /* Notification */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 09504DEC2E843B1B0043A49D /* Build configuration list for PBXNativeTarget "Notification" */;
+			buildPhases = (
+				09504DD52E843B1B0043A49D /* Sources */,
+				09504DD62E843B1B0043A49D /* Frameworks */,
+				09504DD72E843B1B0043A49D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				09504DDF2E843B1B0043A49D /* Notification */,
+			);
+			name = Notification;
+			packageProductDependencies = (
+			);
+			productName = Notification;
+			productReference = 09504DD92E843B1B0043A49D /* Notification.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		095504FC2E7C88130059BA14 /* MateckTestIOSApp */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 095505102E7C88150059BA14 /* Build configuration list for PBXNativeTarget "MateckTestIOSApp" */;
@@ -68,10 +159,12 @@
 				095504F92E7C88130059BA14 /* Sources */,
 				095504FA2E7C88130059BA14 /* Frameworks */,
 				095504FB2E7C88130059BA14 /* Resources */,
+				09504DE92E843B1B0043A49D /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				09504DE72E843B1B0043A49D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				095504FF2E7C88130059BA14 /* MateckTestIOSApp */,
@@ -93,6 +186,9 @@
 				LastSwiftUpdateCheck = 1640;
 				LastUpgradeCheck = 1640;
 				TargetAttributes = {
+					09504DD82E843B1B0043A49D = {
+						CreatedOnToolsVersion = 16.4;
+					};
 					095504FC2E7C88130059BA14 = {
 						CreatedOnToolsVersion = 16.4;
 					};
@@ -113,11 +209,19 @@
 			projectRoot = "";
 			targets = (
 				095504FC2E7C88130059BA14 /* MateckTestIOSApp */,
+				09504DD82E843B1B0043A49D /* Notification */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		09504DD72E843B1B0043A49D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		095504FB2E7C88130059BA14 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -128,6 +232,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		09504DD52E843B1B0043A49D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		095504F92E7C88130059BA14 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -137,7 +248,65 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		09504DE72E843B1B0043A49D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 09504DD82E843B1B0043A49D /* Notification */;
+			targetProxy = 09504DE62E843B1B0043A49D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		09504DEA2E843B1B0043A49D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 68P639Y7QV;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Notification/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Notification;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = GoDo.MateckTestIOSApp.Notification;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		09504DEB2E843B1B0043A49D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 68P639Y7QV;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Notification/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Notification;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = GoDo.MateckTestIOSApp.Notification;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		095505112E7C88150059BA14 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -318,6 +487,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		09504DEC2E843B1B0043A49D /* Build configuration list for PBXNativeTarget "Notification" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				09504DEA2E843B1B0043A49D /* Debug */,
+				09504DEB2E843B1B0043A49D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		095504F82E7C88130059BA14 /* Build configuration list for PBXProject "MateckTestIOSApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

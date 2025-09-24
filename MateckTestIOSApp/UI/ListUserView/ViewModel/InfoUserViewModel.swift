@@ -16,6 +16,7 @@ protocol InfoUserViewModelProtocol {
 
 class InfoUserViewModel: InfoUserViewModelProtocol {
     @Published var listUser: [UserModel] = []
+    var previousListUser: [UserModel] = []
     
     func getListUser(complete: @escaping () -> Void) {
         listUser = UserModel.genRandomUsers(30)
@@ -24,6 +25,7 @@ class InfoUserViewModel: InfoUserViewModelProtocol {
     
     func changeStatus(at index: Int) {
         guard index < listUser.count else { return }
+        NotificationServiceChat.shared.localNotification.triggerLocalNotification(from: listUser[index])
         listUser[index].activeStatus?.toggle()
     }
 }
