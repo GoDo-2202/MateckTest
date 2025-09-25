@@ -11,46 +11,50 @@ import Intents
 
 class LocalNotification {
     // MARK: - State & Configuration
-    private var lastNotificationTime: TimeInterval = 0 // ⏱ Dùng để nhớ thời điểm gửi thông báo gần nhất (hiện tại chưa thấy sử dụng)
-    private var notificationCountInCurrentSecond = 0   // Đếm số thông báo đã gửi trong 1 giây
-    private var currentSecondTimestamp: TimeInterval = 0 // Giữ timestamp của giây hiện tại (floor -> làm tròn xuống)
+    private var lastNotificationTime: TimeInterval = 0
+    private var notificationCountInCurrentSecond = 0
+    private var currentSecondTimestamp: TimeInterval = 0
     
-    private let notificationQueue = NotificationQueue() // 📨 Hàng đợi (actor) chứa các request chưa gửi
-    private let maxNotificationsPerSecond = 10          // Giới hạn số thông báo gửi tối đa mỗi giây
-    private let throttleDelay: TimeInterval = 0.05      // Delay nhỏ giữa các batch để giảm spam
-    private let maxBatchSize = 10                       // Số lượng tối đa mỗi batch gửi ra
+    private let maxNotificationsPerSecond = 10
+    private let throttleDelay: TimeInterval = 0.05
+    private let maxBatchSize = 10
     
-    static let notiLocal = "NOTI_LOCAL" // 🔑 Identifier cho loại notification
+    static let notiLocal = "NOTI_LOCAL"
     
-    init() {}
+    // Queue phù hợp theo version iOS
+    private var notificationQueueActor: NotificationQueueActor?
+    private var notificationQueueLegacy: NotificationQueueLegacy?
+    
+    init() {
+        if #available(iOS 15.0, *) {
+            self.notificationQueueActor = NotificationQueueActor()
+        } else {
+            self.notificationQueueLegacy = NotificationQueueLegacy()
+        }
+    }
     
     // MARK: - Public API
     func triggerLocalNotification(from message: UserModel) {
-        // Tạo content cho notification từ UserModel
         let content = UNMutableNotificationContent()
         content.title = message.name ?? "Unknown"
         content.body = message.description ?? "Unknown"
-        content.sound = UNNotificationSound.default // 🔊 Mặc định có âm thanh
+        content.sound = UNNotificationSound.default
         content.threadIdentifier = "chat_detail"
-//        if #available(iOS 15.0, *) {
-//            content.interruptionLevel = .timeSensitive
-//            content.relevanceScore = 1.0 // Ưu tiên hiển thị thay vì gộp summary
-//        }
-        let identifier = UUID().uuidString // 🔑 ID unique để phân biệt request
+        
+        let identifier = UUID().uuidString
         sendLocalNotification(content: content, identifier: identifier, senderName: "Godo")
     }
     
-    // Gửi local notification (chuẩn bị thêm metadata người gửi)
+    // MARK: - Gửi local notification
     private func sendLocalNotification(
         content: UNMutableNotificationContent,
         identifier: String,
         senderName: String?
     ) {
         var personNameComponents = PersonNameComponents()
-        personNameComponents.nickname = senderName // 🧑 Đặt nickname (tên hiển thị người gửi)
+        personNameComponents.nickname = senderName
         
-        // Setup notification content có kèm thông tin người gửi (SiriKit Intent)
-        self.setupNotificationContent(
+        setupNotificationContent(
             imageData: Data(),
             isShowAvatar: false,
             content: content,
@@ -67,22 +71,19 @@ class LocalNotification {
         personNameComponents: PersonNameComponents,
         identifier: String
     ) {
-        // 1. Tạo ảnh đại diện (nếu có)
         let avatar = INImage(imageData: imageData)
         
-        // 2. Tạo INPerson (thông tin người gửi)
         let senderPerson = INPerson(
-            personHandle: INPersonHandle(value: "", type: .unknown), // Không có số điện thoại/email
+            personHandle: INPersonHandle(value: "", type: .unknown),
             nameComponents: personNameComponents,
             displayName: personNameComponents.nickname,
-            image: isShowAvatar ? avatar : nil, // Chỉ set nếu cho phép hiển thị avatar
+            image: isShowAvatar ? avatar : nil,
             contactIdentifier: nil,
             customIdentifier: nil,
-            isMe: false, // Người gửi không phải là chính mình
+            isMe: false,
             suggestionType: .none
         )
         
-        // 3. Tạo INSendMessageIntent (intent gửi tin nhắn)
         let intent = INSendMessageIntent(
             recipients: nil,
             outgoingMessageType: .outgoingMessageText,
@@ -94,10 +95,9 @@ class LocalNotification {
             attachments: nil
         )
         
-        // 4. Tạo INInteraction để donate cho Siri (giúp hiển thị UI rich notification giống iMessage)
         let interaction = INInteraction(intent: intent, response: nil)
         interaction.direction = .incoming
-        // 5. Gọi donate + trigger notification (async)
+        
         Task {
             await donateAndTrigger(interaction: interaction, content: content, identifier: identifier)
         }
@@ -109,67 +109,94 @@ class LocalNotification {
         content: UNMutableNotificationContent,
         identifier: String
     ) async {
-        // 1. Donate cho Siri (để hệ thống "học" hành động này)
-        do {
-            try await interaction.donate()
-        } catch {
+        do { try await interaction.donate() } catch {
             print("⚠️ Interaction donate error: \(error)")
         }
         
-        // 2. Cập nhật content từ intent nếu có hỗ trợ UNNotificationContentProviding
         let finalContent: UNMutableNotificationContent
         if let provider = interaction.intent as? UNNotificationContentProviding,
            let updated = try? content.updating(from: provider) as? UNMutableNotificationContent {
-            finalContent = updated // ✅ Có thông tin từ SiriKit
+            finalContent = updated
         } else {
-            finalContent = content // 🔙 Fallback về content ban đầu
+            finalContent = content
         }
-
-        // 3. Tạo request và đẩy vào hàng đợi trigger
+        
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
         let request = UNNotificationRequest(identifier: identifier, content: finalContent, trigger: trigger)
-        triggerNotification(request: request)
+        triggerNotification(request)
     }
     
     // MARK: - Trigger Notification with Throttling
-    func triggerNotification(request: UNNotificationRequest) {
+    func triggerNotification(_ request: UNNotificationRequest) {
         Task {
             let now = Date().timeIntervalSince1970
             let currentSecond = floor(now)
             
-            // Reset bộ đếm nếu sang giây mới
             if currentSecond != currentSecondTimestamp {
                 currentSecondTimestamp = currentSecond
                 notificationCountInCurrentSecond = 0
                 
-                // Nếu queue còn thông báo tồn đọng → gửi ngay batch
-                if await !notificationQueue.isEmpty {
+                let isEmpty = await self.isQueueEmpty()
+                if !isEmpty {
                     await sendBatchNotifications()
                 }
             }
             
-            // Xóa bớt pending notification nếu quá nhiều (để tránh hệ thống reject)
             await cleanupPendingNotificationsIfNeeded()
             
-            // Nếu hàng đợi đầy → xóa notification cũ nhất
-            if await notificationQueue.count >= notificationQueue.maxQueueSize {
-                await notificationQueue.removeFirst()
+            if await self.getQueueCount() >= 100 {
+                await self.removeFirstFromQueue()
                 print("⚠️ Queue full → removing oldest notification")
             }
             
-            // Thêm request mới vào queue
-            await notificationQueue.add(request)
+            await addToQueue(request)
             notificationCountInCurrentSecond += 1
             
             if notificationCountInCurrentSecond <= maxNotificationsPerSecond {
-                // Delay nhẹ để gộp batch (tối ưu hiệu năng)
                 try? await Task.sleep(nanoseconds: UInt64(throttleDelay * 1_000_000_000))
                 await sendBatchNotifications()
             }
         }
     }
     
-    // Xóa pending notification cũ nếu hệ thống đang giữ quá nhiều
+    // MARK: - Queue helpers
+    private func addToQueue(_ request: UNNotificationRequest) async {
+        if #available(iOS 15.0, *), let q = notificationQueueActor {
+            await q.add(request)
+        } else {
+            notificationQueueLegacy?.add(request)
+        }
+    }
+    
+    private func isQueueEmpty() async -> Bool {
+        if #available(iOS 15.0, *), let q = notificationQueueActor {
+            return await q.isEmpty
+        } else {
+            return await withCheckedContinuation { continuation in
+                notificationQueueLegacy?.isEmpty { continuation.resume(returning: $0) }
+            }
+        }
+    }
+    
+    private func getQueueCount() async -> Int {
+        if #available(iOS 15.0, *), let q = notificationQueueActor {
+            return await q.count
+        } else {
+            return await withCheckedContinuation { continuation in
+                notificationQueueLegacy?.count { continuation.resume(returning: $0) }
+            }
+        }
+    }
+    
+    private func removeFirstFromQueue() async {
+        if #available(iOS 15.0, *), let q = notificationQueueActor {
+            await q.removeFirst()
+        } else {
+            notificationQueueLegacy?.removeFirst()
+        }
+    }
+    
+    // MARK: - Cleanup pending system notifications
     private func cleanupPendingNotificationsIfNeeded() async {
         let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
         if pending.count >= 60 {
@@ -180,25 +207,34 @@ class LocalNotification {
         }
     }
     
-    // Gửi batch request từ queue
+    // MARK: - Send batch
     func sendBatchNotifications() async {
-        let batchRequests = await notificationQueue.nextBatch(maxBatchSize: maxBatchSize)
-        for request in batchRequests {
-            do {
-                try await UNUserNotificationCenter.current().add(request)
-            } catch {
-                print("❌ Failed to add notification: \(error)")
+        if #available(iOS 15.0, *), let queue = notificationQueueActor {
+            let batch = await queue.nextBatch(maxBatchSize: maxBatchSize)
+            for req in batch {
+                try? await UNUserNotificationCenter.current().add(req)
+            }
+        } else if let queue = notificationQueueLegacy {
+            await withCheckedContinuation { continuation in
+                queue.nextBatch(maxBatchSize: maxBatchSize) { batch in
+                    for req in batch {
+                        UNUserNotificationCenter.current().add(req, withCompletionHandler: nil)
+                    }
+                    continuation.resume()
+                }
             }
         }
     }
 }
 
-actor NotificationQueue {
-    let maxQueueSize = 100 // Giới hạn queue
+
+// MARK: - Queue cho iOS 15+ (actor)
+@available(iOS 15.0, *)
+actor NotificationQueueActor {
+    let maxQueueSize = 100
     private var pendingRequests: [UNNotificationRequest] = []
 
     func add(_ request: UNNotificationRequest) {
-        // Nếu đầy → bỏ notification cũ
         if pendingRequests.count >= maxQueueSize {
             pendingRequests.removeFirst()
             print("⚠️ Queue full → removed oldest notification.")
@@ -207,7 +243,6 @@ actor NotificationQueue {
     }
 
     func nextBatch(maxBatchSize: Int) -> [UNNotificationRequest] {
-        // Lấy batch đầu tiên ra để gửi
         let batchSize = min(pendingRequests.count, maxBatchSize)
         let batch = Array(pendingRequests.prefix(batchSize))
         pendingRequests.removeFirst(batchSize)
@@ -222,5 +257,59 @@ actor NotificationQueue {
 
     var isEmpty: Bool { pendingRequests.isEmpty }
     var count: Int { pendingRequests.count }
+
     func clear() { pendingRequests.removeAll() }
 }
+
+// MARK: - Queue cho iOS < 15 (DispatchQueue)
+class NotificationQueueLegacy {
+    let maxQueueSize = 100
+    private var pendingRequests: [UNNotificationRequest] = []
+    private let syncQueue = DispatchQueue(label: "com.example.notification.queue", attributes: .concurrent)
+
+    func add(_ request: UNNotificationRequest) {
+        syncQueue.async(flags: .barrier) {
+            if self.pendingRequests.count >= self.maxQueueSize {
+                self.pendingRequests.removeFirst()
+                print("⚠️ Queue full → removed oldest notification.")
+            }
+            self.pendingRequests.append(request)
+        }
+    }
+
+    func nextBatch(maxBatchSize: Int, completion: @escaping ([UNNotificationRequest]) -> Void) {
+        syncQueue.async(flags: .barrier) {
+            let batchSize = min(self.pendingRequests.count, maxBatchSize)
+            let batch = Array(self.pendingRequests.prefix(batchSize))
+            self.pendingRequests.removeFirst(batchSize)
+            completion(batch)
+        }
+    }
+
+    func removeFirst() {
+        syncQueue.async(flags: .barrier) {
+            if !self.pendingRequests.isEmpty {
+                self.pendingRequests.removeFirst()
+            }
+        }
+    }
+
+    func isEmpty(completion: @escaping (Bool) -> Void) {
+        syncQueue.async {
+            completion(self.pendingRequests.isEmpty)
+        }
+    }
+
+    func count(completion: @escaping (Int) -> Void) {
+        syncQueue.async {
+            completion(self.pendingRequests.count)
+        }
+    }
+
+    func clear() {
+        syncQueue.async(flags: .barrier) {
+            self.pendingRequests.removeAll()
+        }
+    }
+}
+
